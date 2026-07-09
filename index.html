@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Road Closure | Dishub Kota Malang</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="scanline"></div>
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+
+  <header class="hero" id="beranda">
+    <nav class="navbar glass">
+      <a href="#beranda" class="brand" aria-label="Beranda">
+        <div class="logo-pair">
+          <img src="assets/logo-malang.png" alt="Logo Kota Malang" />
+          <img src="assets/logo-dishub.jpg" alt="Logo Dinas Perhubungan" />
+        </div>
+        <div class="brand-text">
+          <strong>DISHUB MALANG</strong>
+          <small>Smart Road Closure System</small>
+        </div>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-menu" id="navMenu">
+        <a href="#sop">SOP</a>
+        <a href="#formulir">Form</a>
+        <a href="#peta">Peta Manual</a>
+        <a href="#database">Database</a>
+        <a href="#kontak">Kontak</a>
+      </div>
+    </nav>
+
+    <section class="hero-grid">
+      <div class="hero-copy">
+        <div class="chip">FUTURE READY PUBLIC SERVICE</div>
+        <h1>Pengajuan Penutupan Jalan Kota Malang</h1>
+        <p>
+          Web layanan masyarakat untuk mengajukan penutupan jalan dengan peta manual.
+          Pemohon menggambar ruas jalan yang ditutup, sistem menyimpan koordinat,
+          membuat ID pengajuan, dan mengirim notifikasi email otomatis.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#formulir" class="btn btn-primary">Ajukan Sekarang</a>
+          <a href="#peta" class="btn btn-secondary">Tandai Jalan</a>
+        </div>
+
+        <div class="metrics">
+          <article><strong>24H</strong><span>Format jam 19.00</span></article>
+          <article><strong>GIS</strong><span>Manual polyline map</span></article>
+          <article><strong>MAIL</strong><span>Admin & pemohon</span></article>
+        </div>
+      </div>
+
+      <div class="hero-panel glass">
+        <div class="hud-map">
+          <div class="hud-grid"></div>
+          <div class="hud-road"></div>
+          <span class="node node-start"></span>
+          <span class="node node-mid"></span>
+          <span class="node node-end"></span>
+        </div>
+        <div class="hero-panel-footer">
+          <span class="live-dot"></span>
+          <div>
+            <h2>Manual Road Marking</h2>
+            <p>Garis merah menunjukkan ruas jalan yang diajukan untuk ditutup.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </header>
+
+  <main>
+    <section class="section" id="sop">
+      <div class="section-title">
+        <span>SOP DIGITAL</span>
+        <h2>Alur Layanan Pengajuan</h2>
+        <p>SOP ini bisa disesuaikan dengan ketentuan resmi Dinas Perhubungan Kota Malang.</p>
+      </div>
+
+      <div class="sop-grid">
+        <article class="sop-card glass"><b>01</b><h3>Baca Ketentuan</h3><p>Pemohon membaca SOP, syarat, dan konsekuensi rekayasa lalu lintas.</p></article>
+        <article class="sop-card glass"><b>02</b><h3>Isi Identitas</h3><p>Lengkapi NIK, email, HP, alamat, dan data kegiatan secara benar.</p></article>
+        <article class="sop-card glass"><b>03</b><h3>Gambar Ruas</h3><p>Tandai ruas jalan secara manual menggunakan tool garis di peta.</p></article>
+        <article class="sop-card glass"><b>04</b><h3>Kirim Pengajuan</h3><p>Sistem menyimpan data ke spreadsheet dan mengirim email otomatis.</p></article>
+        <article class="sop-card glass"><b>05</b><h3>Verifikasi Admin</h3><p>Petugas memeriksa data, koordinat, dan kebutuhan pengalihan arus.</p></article>
+        <article class="sop-card glass"><b>06</b><h3>Keputusan</h3><p>Status dapat menjadi disetujui, ditolak, perlu perbaikan, atau selesai.</p></article>
+      </div>
+    </section>
+
+    <section class="section form-map-layout" id="formulir">
+      <div class="form-panel glass">
+        <div class="panel-head">
+          <span>FORM ONLINE</span>
+          <h2>Data Pengajuan</h2>
+          <p>Semua field bertanda wajib harus diisi sebelum pengajuan dikirim.</p>
+        </div>
+
+        <form id="formPengajuan" class="form">
+          <div class="group-title">A. Data Pemohon</div>
+          <div class="form-row two">
+            <label>Nama Lengkap
+              <input type="text" id="nama" placeholder="Nama sesuai identitas" required />
+            </label>
+            <label>NIK
+              <input type="text" id="nik" maxlength="16" inputmode="numeric" placeholder="16 digit NIK" required />
+              <small>NIK wajib 16 digit angka.</small>
+            </label>
+          </div>
+
+          <div class="form-row two">
+            <label>Email Pemohon
+              <input type="email" id="email" placeholder="nama@email.com" required />
+            </label>
+            <label>No HP / WhatsApp
+              <input type="tel" id="noHp" placeholder="08xxxxxxxxxx" required />
+            </label>
+          </div>
+
+          <div class="form-row three">
+            <label>Alamat Pemohon
+              <input type="text" id="alamat" placeholder="Alamat lengkap" required />
+            </label>
+            <label>Kecamatan
+              <input type="text" id="kecamatan" placeholder="Contoh: Klojen" />
+            </label>
+            <label>Kelurahan
+              <input type="text" id="kelurahan" placeholder="Contoh: Oro-oro Dowo" />
+            </label>
+          </div>
+
+          <div class="group-title">B. Detail Kegiatan</div>
+          <div class="form-row two">
+            <label>Nama Kegiatan
+              <input type="text" id="namaKegiatan" placeholder="Contoh: Kirab Budaya / Pekerjaan Jalan" required />
+            </label>
+            <label>Penyelenggara
+              <input type="text" id="penyelenggara" placeholder="Nama instansi/komunitas/panitia" />
+            </label>
+          </div>
+
+          <div class="form-row three">
+            <label>Jenis Kegiatan
+              <select id="jenisKegiatan" required>
+                <option value="">Pilih jenis kegiatan</option>
+                <option>Kegiatan Masyarakat</option>
+                <option>Event / Festival</option>
+                <option>Pekerjaan Konstruksi</option>
+                <option>Keagamaan</option>
+                <option>Kedinasan</option>
+                <option>Lainnya</option>
+              </select>
+            </label>
+            <label>Perkiraan Peserta
+              <input type="number" id="perkiraanPeserta" min="0" placeholder="Contoh: 250" />
+            </label>
+            <label>Prioritas
+              <select id="prioritas">
+                <option>Normal</option>
+                <option>Rendah</option>
+                <option>Tinggi</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-row four">
+            <label>Tanggal Mulai
+              <input type="date" id="tanggalMulai" required />
+            </label>
+            <label>Jam Mulai
+              <input type="text" id="jamMulai" maxlength="5" inputmode="numeric" placeholder="19.00" required />
+              <small>Format 24 jam, contoh 19.00</small>
+            </label>
+            <label>Tanggal Selesai
+              <input type="date" id="tanggalSelesai" required />
+            </label>
+            <label>Jam Selesai
+              <input type="text" id="jamSelesai" maxlength="5" inputmode="numeric" placeholder="21.30" required />
+              <small>Format 24 jam, contoh 21.30</small>
+            </label>
+          </div>
+
+          <label>Lokasi / Patokan Ruas Jalan
+            <input type="text" id="lokasiPatokan" placeholder="Contoh: depan Balai Kota sampai Simpang Rajabali" required />
+          </label>
+
+          <label>Alasan Penutupan
+            <textarea id="alasan" rows="4" placeholder="Jelaskan alasan penutupan jalan..." required></textarea>
+          </label>
+
+          <label>Rencana Pengalihan Arus
+            <textarea id="rencanaPengalihanArus" rows="3" placeholder="Contoh: kendaraan dialihkan melalui Jl. Semeru dan Jl. Kahuripan"></textarea>
+          </label>
+
+          <div class="form-row two">
+            <label>Link Surat / Dokumen Pendukung
+              <input type="url" id="linkSurat" placeholder="https://drive.google.com/..." />
+            </label>
+            <label>Catatan Tambahan
+              <input type="text" id="catatanTambahan" placeholder="Opsional" />
+            </label>
+          </div>
+
+          <div class="group-title">C. Hasil Penandaan Peta</div>
+          <div class="drawing-summary">
+            <div>
+              <strong id="drawingStatusTitle">Belum Ada Garis</strong>
+              <p id="drawingStatus">Silakan gambar ruas jalan pada peta di sebelah kanan.</p>
+            </div>
+            <a class="mini-btn" href="#peta">Buka Peta</a>
+          </div>
+
+          <input type="hidden" id="koordinatRuas" />
+          <input type="hidden" id="panjangRuasMeter" />
+          <input type="hidden" id="panjangRuasKm" />
+          <input type="hidden" id="titikAwal" />
+          <input type="hidden" id="titikAkhir" />
+
+          <label class="agreement">
+            <input type="checkbox" id="persetujuan" required />
+            <span>Saya menyatakan data yang diisi benar dan bersedia mengikuti proses verifikasi Dinas Perhubungan Kota Malang.</span>
+          </label>
+
+          <div id="formMessage" class="form-message" role="status"></div>
+
+          <button type="submit" class="btn btn-primary submit-btn" id="submitBtn">Kirim Pengajuan</button>
+        </form>
+      </div>
+
+      <aside class="map-panel glass" id="peta">
+        <div class="map-head">
+          <div>
+            <span>PETA MANUAL</span>
+            <h2>Tandai Ruas Jalan</h2>
+            <p>Klik ikon garis pada toolbar peta, gambar ruas jalan, lalu klik dua kali untuk selesai.</p>
+          </div>
+          <div class="map-actions">
+            <button type="button" id="btnFocusMalang">Fokus Malang</button>
+            <button type="button" id="btnClearRoad">Hapus Garis</button>
+          </div>
+        </div>
+
+        <div class="map-steps">
+          <span>1. Klik tool garis</span>
+          <span>2. Ikuti ruas jalan</span>
+          <span>3. Double click selesai</span>
+        </div>
+
+        <div id="map"></div>
+
+        <div class="map-info">
+          <div>
+            <strong>Informasi Ruas</strong>
+            <p id="mapRoadInfo">Belum ada ruas yang ditandai.</p>
+          </div>
+          <div class="legend"><i></i> Garis merah = jalan ditutup</div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section database-section" id="database">
+      <div class="section-title">
+        <span>DATABASE</span>
+        <h2>Format Spreadsheet</h2>
+        <p>Template spreadsheet berisi dashboard, tabel pengajuan, referensi status, SOP, dan panduan koordinat.</p>
+      </div>
+
+      <div class="database-grid">
+        <article class="glass"><b>Dashboard</b><p>Rekap total, status, rata-rata panjang ruas, dan rekap bulanan.</p></article>
+        <article class="glass"><b>Pengajuan</b><p>Kolom utama sesuai struktur Code.gs dan form frontend.</p></article>
+        <article class="glass"><b>Referensi</b><p>Status, jenis kegiatan, prioritas, dan persetujuan.</p></article>
+        <article class="glass"><b>Panduan Peta</b><p>Penjelasan format koordinat hasil gambar manual pada peta.</p></article>
+      </div>
+    </section>
+
+    <section class="contact-section glass" id="kontak">
+      <div>
+        <span>KONTAK</span>
+        <h2>Dinas Perhubungan Kota Malang</h2>
+        <p>Silakan sesuaikan data kontak berikut dengan informasi resmi instansi.</p>
+      </div>
+      <div class="contact-grid">
+        <article><b>Alamat</b><p>Jl. Raden Intan No. 1, Polowijen, Blimbing, Kota Malang</p></article>
+        <article><b>Email Admin</b><p>admin.dishub@malangkota.go.id</p></article>
+        <article><b>Status Awal</b><p>Sedang Diverifikasi</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span id="year"></span> Smart Road Closure System — Dinas Perhubungan Kota Malang</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
